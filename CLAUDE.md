@@ -44,6 +44,7 @@ No automated tests are configured. Validate changes by running `mint dev` and re
 - Use sentence case for titles
 - File names use kebab-case matching navigation entries
 - 2-space indentation in JSON and MDX
+- Every live page starts with a hardcoded `<Info>` LLM notice under the front matter (and after the `ErrorResponses` import on API pages) that links the page's served spec, fixture, example, and `llms.txt`. If a page's files are renamed, update its notice.
 
 ## Navigation Updates
 
