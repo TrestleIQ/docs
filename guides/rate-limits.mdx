@@ -3,15 +3,6 @@ title: "Rate limits"
 description: "Understand Trestle API rate limits and how to handle 429 responses."
 ---
 
-<Info>
-  **For AI agents and LLM tools:** this page is the human-readable guide. For exact, machine-readable data, use these files instead of parsing this page:
-
-  - [429 rate limit (QPS) response](https://docs.trestleiq.com/fixtures/phone-validation/response.error.429.json)
-  - [429 quota exceeded response](https://docs.trestleiq.com/fixtures/phone-validation/response.error.429.quota.json)
-  - [Shared error response definitions](https://docs.trestleiq.com/openapi/common/components.responses.yaml)
-  - Index of all APIs: [llms.txt](https://docs.trestleiq.com/llms.txt)
-</Info>
-
 ## Overview
 
 Trestle enforces two types of limits:
@@ -72,3 +63,5 @@ Both return `429`, but the cause and resolution differ:
 ## Checking usage
 
 Log in to the [Developer Portal](https://portal.trestleiq.com) to view current usage and quota remaining for each API key.
+
+<Info>For AI Agents and LLM tools, refer to these machine-readable guides: [429 sample](https://docs.trestleiq.com/fixtures/phone-validation/response.error.429.json) · [Quota sample](https://docs.trestleiq.com/fixtures/phone-validation/response.error.429.quota.json) · [Error definitions](https://docs.trestleiq.com/openapi/common/components.responses.yaml) · [llms.txt](https://docs.trestleiq.com/llms.txt)</Info>

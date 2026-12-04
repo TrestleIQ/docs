@@ -3,15 +3,6 @@ title: "Error handling"
 description: "HTTP error codes returned by Trestle APIs and how to handle them."
 ---
 
-<Info>
-  **For AI agents and LLM tools:** this page is the human-readable guide. For exact, machine-readable data, use these files instead of parsing this page:
-
-  - [Shared error response definitions (400, 403, 429, 500)](https://docs.trestleiq.com/openapi/common/components.responses.yaml)
-  - [Warning values and field vocabulary](https://docs.trestleiq.com/ai/TAXONOMY.json)
-  - [400 error response](https://docs.trestleiq.com/fixtures/phone-validation/response.error.400.json)
-  - Index of all APIs: [llms.txt](https://docs.trestleiq.com/llms.txt)
-</Info>
-
 ## HTTP error codes
 
 | Status | Name | When it occurs |
@@ -104,3 +95,5 @@ Warnings indicate non-fatal issues with the input or response. They do not preve
 ```
 
 Common warning values vary by API — see the `warnings` field documentation on each API reference page.
+
+<Info>For AI Agents and LLM tools, refer to these machine-readable guides: [Error definitions](https://docs.trestleiq.com/openapi/common/components.responses.yaml) · [Warnings](https://docs.trestleiq.com/ai/TAXONOMY.json) · [400 sample](https://docs.trestleiq.com/fixtures/phone-validation/response.error.400.json) · [llms.txt](https://docs.trestleiq.com/llms.txt)</Info>
