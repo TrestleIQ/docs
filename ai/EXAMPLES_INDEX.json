@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated": "2026-10-06",
+  "updated": "2026-12-02",
   "endpoints": [
     {
       "product": "Real Contact API",
@@ -181,6 +181,25 @@
         "python": "examples/python/decision-signals.md"
       },
       "inline_examples_in_docs": "api-reference/decision-signals-api.mdx"
+    },
+    {
+      "product": "Usage API",
+      "endpoint": "GET /1.0/get_key_details",
+      "fixtures": {
+        "request": "fixtures/usage/request.valid.json",
+        "response_success": "fixtures/usage/response.success.json",
+        "response_success_no_date_range": "fixtures/usage/response.success.no_date_range.json",
+        "response_success_range_too_long": "fixtures/usage/response.success.range_too_long.json",
+        "response_error_403": "fixtures/usage/response.error.403.json",
+        "response_error_429": "fixtures/usage/response.error.429.json",
+        "response_error_429_quota": "fixtures/usage/response.error.429.quota.json"
+      },
+      "code_samples": {
+        "curl": "examples/curl/usage.md",
+        "javascript": "examples/javascript/usage.md",
+        "python": "examples/python/usage.md"
+      },
+      "inline_examples_in_docs": "api-reference/usage-api.mdx"
     }
   ]
 }

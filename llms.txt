@@ -34,6 +34,7 @@ Read Authentication and Errors before writing any integration code. Read Rate li
 - [Address Validation API](https://docs.trestleiq.com/api-reference/address-validation-api): `GET /3.0/location_intel` — validate and USPS-normalize a US street address
 - [Phone Feedback API](https://docs.trestleiq.com/api-reference/phone-feedback-api): `POST /1.0/phone_feedback` — submit live-call outcome feedback
 - [Decision Signals API](https://docs.trestleiq.com/api-reference/decision-signals-api): `GET /1.0/decision_signals` — fraud prevention: cross-check name, phone, address, email, and IP (primary + optional secondary set) with a 0–100 identity score
+- [Usage API](https://docs.trestleiq.com/api-reference/usage-api): `GET https://platform.trestleiq.com/1.0/get_key_details` — your own API key's status, monthly limit, QPS limit, and query counts per product for a date range (free)
 
 ## Machine-readable resources
 
@@ -55,6 +56,7 @@ Read Authentication and Errors before writing any integration code. Read Rate li
 - [Address Validation](https://docs.trestleiq.com/openapi/address-validation.openapi.yaml)
 - [Phone Feedback](https://docs.trestleiq.com/openapi/phone-feedback.openapi.yaml)
 - [Decision Signals](https://docs.trestleiq.com/openapi/decision-signals.openapi.yaml)
+- [Usage](https://docs.trestleiq.com/openapi/usage.openapi.yaml)
 - Shared components: [schemas](https://docs.trestleiq.com/openapi/common/components.schemas.yaml), [parameters](https://docs.trestleiq.com/openapi/common/components.parameters.yaml), [responses](https://docs.trestleiq.com/openapi/common/components.responses.yaml), [security](https://docs.trestleiq.com/openapi/common/components.security.yaml)
 
 ## Optional

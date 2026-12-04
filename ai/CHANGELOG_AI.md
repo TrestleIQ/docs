@@ -6,6 +6,16 @@ Format: ISO 8601 dates. Status: `current` | `deprecated` | `removed`.
 
 ---
 
+## 2026-12-02 — Usage API documented (docs only, no API changes)
+
+### non-breaking
+
+- Added `GET /1.0/get_key_details` (Usage API v1.0) to `ai/LLMS.md`, `ai/PRODUCT_MATRIX.md`, `ai/API_CATALOG.json`, and `ai/EXAMPLES_INDEX.json`.
+- Added `api-reference/usage-api.mdx`, `openapi/usage.openapi.yaml`, `fixtures/usage/`, and `examples/{curl,javascript,python}/usage.md`.
+- The Usage API is served from `https://platform.trestleiq.com`, not `https://api.trestleiq.com`. It authenticates with the same `x-api-key` header.
+
+---
+
 ## 2026-10-06 — Decision Signals API added to AI-readable docs (docs only, no API changes)
 
 ### non-breaking
@@ -43,6 +53,7 @@ Format: ISO 8601 dates. Status: `current` | `deprecated` | `removed`.
 | Phone Feedback API | v1.0 | `POST /1.0/phone_feedback` | current |
 | Address Validation API | v3.0 | `GET /3.0/location_intel` | current |
 | Decision Signals API | v1.0 | `GET /1.0/decision_signals` | current |
+| Usage API | v1.0 | `GET https://platform.trestleiq.com/1.0/get_key_details` | current |
 
 ---
 

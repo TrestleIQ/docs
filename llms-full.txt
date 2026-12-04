@@ -47,6 +47,7 @@ Trestle provides identity data APIs for verifying, enriching, and validating US 
 | Phone Feedback API | `POST https://api.trestleiq.com/1.0/phone_feedback` | Submit connected/disconnected call outcome feedback |
 | Address Validation API | `GET https://api.trestleiq.com/3.0/location_intel` | Validate and normalize a US address; returns coordinates and USPS-normalized fields |
 | Decision Signals API | `GET https://api.trestleiq.com/1.0/decision_signals` | Fraud prevention: cross-check name, phone, address, email, and IP (primary + optional secondary set) in one call; returns per-input checks and a 0–100 identity score |
+| Usage API | `GET https://platform.trestleiq.com/1.0/get_key_details` | Your own key's status, monthly limit, QPS limit, and query counts per product for a date range (free; note the different host) |
 
 ## Minimum request example (Phone Validation)
 
@@ -89,6 +90,7 @@ Each product has a standalone OpenAPI 3.1 YAML spec:
 - `openapi/phone-feedback.openapi.yaml`
 - `openapi/address-validation.openapi.yaml`
 - `openapi/decision-signals.openapi.yaml`
+- `openapi/usage.openapi.yaml`
 
 Archived specs: `openapi/archived/`
 
@@ -116,7 +118,7 @@ Gateway `4XX`/`429` errors return a structured body: `{ "errorCode", "message", 
 
 Canonical reference for all Trestle API products. Matches the README.md Product Matrix.
 
-Last updated: 2026-10-06
+Last updated: 2026-12-02
 
 | Product | Version | Method | Path | Base URL | Auth Header | OpenAPI Spec | Docs Page | Fixtures | Status |
 |---|---|---|---|---|---|---|---|---|---|
@@ -129,6 +131,7 @@ Last updated: 2026-10-06
 | Phone Feedback API | v1.0 | POST | `/1.0/phone_feedback` | `https://api.trestleiq.com` | `x-api-key` | `openapi/phone-feedback.openapi.yaml` | `api-reference/phone-feedback-api.mdx` | `fixtures/phone-feedback/` | GA |
 | Address Validation API | v3.0 | GET | `/3.0/location_intel` | `https://api.trestleiq.com` | `x-api-key` | `openapi/address-validation.openapi.yaml` | `api-reference/address-validation-api.mdx` | `fixtures/address-validation/` | GA |
 | Decision Signals API | v1.0 | GET | `/1.0/decision_signals` | `https://api.trestleiq.com` | `x-api-key` | `openapi/decision-signals.openapi.yaml` | `api-reference/decision-signals-api.mdx` | `fixtures/decision-signals/` | GA |
+| Usage API | v1.0 | GET | `/1.0/get_key_details` | `https://platform.trestleiq.com` | `x-api-key` | `openapi/usage.openapi.yaml` | `api-reference/usage-api.mdx` | `fixtures/usage/` | GA |
 
 ## Deprecated / archived versions
 
@@ -138,9 +141,10 @@ Last updated: 2026-10-06
 
 ## Notes
 
-- All endpoints are under base URL `https://api.trestleiq.com`.
+- All endpoints are under base URL `https://api.trestleiq.com`, except the Usage API, which is served from `https://platform.trestleiq.com`.
 - All endpoints authenticate via `x-api-key` header. No query-parameter auth is supported (deprecated in v2.0+).
 - Phone Feedback is the only POST endpoint; all others use GET.
+- The Usage API reports on the calling key itself (status, monthly limit, QPS, query counts per product). It is free, and its calls appear in its own `usage` output as `Usage API 1.0`.
 - Decision Signals takes up to two input sets (`primary.*`, `secondary.*`) for name, phone, address, and email, plus one `ip_address`. It supports `is_sandbox=true` for canned test responses.
 - OpenAPI Spec and Fixtures paths are publicly served at `https://docs.trestleiq.com/<path>` (fixture directories are not listable; see `EXAMPLES_INDEX.json`). Docs Page paths are pages: drop `.mdx` (`https://docs.trestleiq.com/api-reference/<page>`).
 - Add-ons (extra charges) are available for Real Contact (litigator_checks, email_checks_age, email_checks_deliverability) and Phone Validation (litigator_checks).
@@ -493,6 +497,23 @@ Last updated: 2026-10-06
     "add_ons": []
   },
   {
+    "product": "Usage API",
+    "version": "1.0",
+    "method": "GET",
+    "path": "/1.0/get_key_details",
+    "base_url": "https://platform.trestleiq.com",
+    "full_url": "https://platform.trestleiq.com/1.0/get_key_details",
+    "auth_header": "x-api-key",
+    "spec_path": "openapi/usage.openapi.yaml",
+    "docs_path": "api-reference/usage-api.mdx",
+    "fixtures_path": "fixtures/usage/",
+    "status": "GA",
+    "description": "Return the calling API key's status, creation date, monthly limit, QPS limit, and query counts per product for a UTC date range (up to 366 days). Served from platform.trestleiq.com, not api.trestleiq.com. Free.",
+    "required_params": [],
+    "optional_params": ["date_from", "date_to"],
+    "add_ons": []
+  },
+  {
     "product": "Real Contact API",
     "version": "1.1",
     "method": "GET",
@@ -521,7 +542,7 @@ Last updated: 2026-10-06
 ```json
 {
   "version": "1.0",
-  "updated": "2026-10-06",
+  "updated": "2026-12-02",
   "endpoints": [
     {
       "product": "Real Contact API",
@@ -702,6 +723,25 @@ Last updated: 2026-10-06
         "python": "examples/python/decision-signals.md"
       },
       "inline_examples_in_docs": "api-reference/decision-signals-api.mdx"
+    },
+    {
+      "product": "Usage API",
+      "endpoint": "GET /1.0/get_key_details",
+      "fixtures": {
+        "request": "fixtures/usage/request.valid.json",
+        "response_success": "fixtures/usage/response.success.json",
+        "response_success_no_date_range": "fixtures/usage/response.success.no_date_range.json",
+        "response_success_range_too_long": "fixtures/usage/response.success.range_too_long.json",
+        "response_error_403": "fixtures/usage/response.error.403.json",
+        "response_error_429": "fixtures/usage/response.error.429.json",
+        "response_error_429_quota": "fixtures/usage/response.error.429.quota.json"
+      },
+      "code_samples": {
+        "curl": "examples/curl/usage.md",
+        "javascript": "examples/javascript/usage.md",
+        "python": "examples/python/usage.md"
+      },
+      "inline_examples_in_docs": "api-reference/usage-api.mdx"
     }
   ]
 }
@@ -1154,6 +1194,7 @@ Common warning values vary by API — see the `warnings` field documentation on 
 - reverse-address: https://docs.trestleiq.com/openapi/reverse-address.openapi.yaml
 - reverse-phone: https://docs.trestleiq.com/openapi/reverse-phone.openapi.yaml
 - smart-cnam: https://docs.trestleiq.com/openapi/smart-cnam.openapi.yaml
+- usage: https://docs.trestleiq.com/openapi/usage.openapi.yaml
 
 - shared components.parameters: https://docs.trestleiq.com/openapi/common/components.parameters.yaml
 - shared components.responses: https://docs.trestleiq.com/openapi/common/components.responses.yaml
@@ -1254,6 +1295,15 @@ Common warning values vary by API — see the `warnings` field documentation on 
 - response.error.429.quota.json: https://docs.trestleiq.com/fixtures/smart-cnam/response.error.429.quota.json
 - response.success.json: https://docs.trestleiq.com/fixtures/smart-cnam/response.success.json
 
+### usage
+- request.valid.json: https://docs.trestleiq.com/fixtures/usage/request.valid.json
+- response.error.403.json: https://docs.trestleiq.com/fixtures/usage/response.error.403.json
+- response.error.429.json: https://docs.trestleiq.com/fixtures/usage/response.error.429.json
+- response.error.429.quota.json: https://docs.trestleiq.com/fixtures/usage/response.error.429.quota.json
+- response.success.json: https://docs.trestleiq.com/fixtures/usage/response.success.json
+- response.success.no_date_range.json: https://docs.trestleiq.com/fixtures/usage/response.success.no_date_range.json
+- response.success.range_too_long.json: https://docs.trestleiq.com/fixtures/usage/response.success.range_too_long.json
+
 ---
 
 ## 9. Code samples
@@ -1268,6 +1318,7 @@ Common warning values vary by API — see the `warnings` field documentation on 
 - reverse-address: https://docs.trestleiq.com/examples/curl/reverse-address.md
 - reverse-phone: https://docs.trestleiq.com/examples/curl/reverse-phone.md
 - smart-cnam: https://docs.trestleiq.com/examples/curl/smart-cnam.md
+- usage: https://docs.trestleiq.com/examples/curl/usage.md
 
 ### javascript
 - address-validation: https://docs.trestleiq.com/examples/javascript/address-validation.md
@@ -1279,6 +1330,7 @@ Common warning values vary by API — see the `warnings` field documentation on 
 - reverse-address: https://docs.trestleiq.com/examples/javascript/reverse-address.md
 - reverse-phone: https://docs.trestleiq.com/examples/javascript/reverse-phone.md
 - smart-cnam: https://docs.trestleiq.com/examples/javascript/smart-cnam.md
+- usage: https://docs.trestleiq.com/examples/javascript/usage.md
 
 ### python
 - address-validation: https://docs.trestleiq.com/examples/python/address-validation.md
@@ -1290,6 +1342,7 @@ Common warning values vary by API — see the `warnings` field documentation on 
 - reverse-address: https://docs.trestleiq.com/examples/python/reverse-address.md
 - reverse-phone: https://docs.trestleiq.com/examples/python/reverse-phone.md
 - smart-cnam: https://docs.trestleiq.com/examples/python/smart-cnam.md
+- usage: https://docs.trestleiq.com/examples/python/usage.md
 
 
 ---
@@ -1301,6 +1354,16 @@ Common warning values vary by API — see the `warnings` field documentation on 
 This file is structured for deterministic parsing by AI agents. Each version entry includes `breaking` and `non-breaking` sections, migration notes, and replacement endpoints.
 
 Format: ISO 8601 dates. Status: `current` | `deprecated` | `removed`.
+
+---
+
+## 2026-12-02 — Usage API documented (docs only, no API changes)
+
+### non-breaking
+
+- Added `GET /1.0/get_key_details` (Usage API v1.0) to `ai/LLMS.md`, `ai/PRODUCT_MATRIX.md`, `ai/API_CATALOG.json`, and `ai/EXAMPLES_INDEX.json`.
+- Added `api-reference/usage-api.mdx`, `openapi/usage.openapi.yaml`, `fixtures/usage/`, and `examples/{curl,javascript,python}/usage.md`.
+- The Usage API is served from `https://platform.trestleiq.com`, not `https://api.trestleiq.com`. It authenticates with the same `x-api-key` header.
 
 ---
 
@@ -1341,6 +1404,7 @@ Format: ISO 8601 dates. Status: `current` | `deprecated` | `removed`.
 | Phone Feedback API | v1.0 | `POST /1.0/phone_feedback` | current |
 | Address Validation API | v3.0 | `GET /3.0/location_intel` | current |
 | Decision Signals API | v1.0 | `GET /1.0/decision_signals` | current |
+| Usage API | v1.0 | `GET https://platform.trestleiq.com/1.0/get_key_details` | current |
 
 ---
 
