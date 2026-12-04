@@ -139,6 +139,13 @@
                 ]
               },
               {
+                "group": "Usage API",
+                "expanded": false,
+                "pages": [
+                  "api-reference/usage-api"
+                ]
+              },
+              {
                 "group": "Phone Feedback API",
                 "expanded": false,
                 "pages": [
