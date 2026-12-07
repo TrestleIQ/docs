@@ -1,0 +1,224 @@
+openapi: 3.1.0
+info:
+  title: Usage API
+  version: "1.0"
+  description: >
+    Usage API returns the status, quota, and rate limit of the calling API key,
+    and how many queries the key made to each Trestle product in a date range.
+    Use it to monitor consumption against quota without signing in to the
+    portal. Calls to the Usage API are free and appear in `usage` as
+    `Usage API 1.0`. The Usage API has its own rate limit, separate from the
+    limits of the key's product plan; `quota` and `qps` show the product plan
+    limits, not the Usage API's own limit.
+  contact:
+    email: support@trestleiq.com
+    url: https://trestleiq.com/contact/
+
+externalDocs:
+  description: API reference
+  url: https://docs.trestleiq.com/api-reference/usage-api
+
+servers:
+  - url: https://platform.trestleiq.com
+    description: Production
+
+security:
+  - ApiKeyAuth: []
+
+paths:
+  /1.0/get_key_details:
+    get:
+      operationId: getKeyDetails
+      summary: Get an API key's status, limits, and usage per product
+      description: >
+        Returns details of the API key sent in `x-api-key`. When a valid
+        `date_from` and `date_to` are sent, also returns the query count per
+        product for that UTC date range (both days included). Date problems
+        never fail the request: the response is still 200 with the key details,
+        an empty `usage` array, and a message in `warnings`.
+      parameters:
+        - name: date_from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          description: >
+            First day of the usage period (UTC, `YYYY-MM-DD`). Counts start at
+            00:00:00 UTC. Cannot be more than 2 years before today. Required to
+            get `usage`. Example `2026-11-01`
+        - name: date_to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          description: >
+            Last day of the usage period (UTC, `YYYY-MM-DD`). Counts run to the
+            end of the day. Cannot be in the future. The range from `date_from`
+            to `date_to` cannot exceed 366 days, both days included. Required to
+            get `usage`. Example `2026-11-30`
+      responses:
+        "200":
+          description: >
+            Successful response. Check `warnings`; when it is not empty, `usage`
+            is empty but the key details are still returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeyDetailsResponse'
+              examples:
+                withUsage:
+                  summary: Valid date range
+                  value:
+                    status: active
+                    created_at: "2025-06-18T17:42:10.512Z"
+                    quota: 100000
+                    qps: 10
+                    usage:
+                      - product_name: Phone Validation API
+                        query_count: 18452
+                      - product_name: Real Contact API
+                        query_count: 3120
+                      - product_name: Usage API 1.0
+                        query_count: 30
+                    warnings: []
+                noDateRange:
+                  summary: No date range sent
+                  value:
+                    status: active
+                    created_at: "2025-06-18T17:42:10.512Z"
+                    quota: 100000
+                    qps: 10
+                    usage: []
+                    warnings:
+                      - Invalid date range
+        "403":
+          $ref: '#/components/responses/403Forbidden'
+        "429":
+          $ref: '#/components/responses/429TooManyRequests'
+        "500":
+          $ref: '#/components/responses/500InternalServerError'
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: >
+        All Trestle API requests require an API key passed via the `x-api-key`
+        request header. Obtain a key by signing up at
+        https://portal.trestleiq.com/signup.
+
+  responses:
+    403Forbidden:
+      description: >
+        Forbidden. The `x-api-key` header is missing or malformed, or the key is
+        invalid, revoked, disabled, expired, or not enabled for this
+        product/version. Returned by the API gateway with `errorCode`
+        `AUTHENTICATION_FAILED`.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GatewayErrorResponse'
+    429TooManyRequests:
+      description: >
+        Too Many Requests. Either the per-second QPS rate limit
+        (`RATE_LIMIT_EXCEEDED`) or the billing-period quota (`QUOTA_EXCEEDED`)
+        has been exceeded. The request was not processed. See
+        [Rate limits](https://docs.trestleiq.com/guides/rate-limits) for retry
+        guidance.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GatewayErrorResponse'
+    500InternalServerError:
+      description: >
+        Internal Server Error. An unexpected server-side error occurred; the
+        response has no body. Contact support@trestleiq.com if this persists.
+
+  schemas:
+    GatewayErrorResponse:
+      type: object
+      description: Error body returned by the API gateway for 403 and 429 responses.
+      properties:
+        errorCode:
+          type: string
+          description: >
+            Machine-readable error code. `AUTHENTICATION_FAILED` for 403;
+            `RATE_LIMIT_EXCEEDED` or `QUOTA_EXCEEDED` for 429.
+          enum:
+            - AUTHENTICATION_FAILED
+            - RATE_LIMIT_EXCEEDED
+            - QUOTA_EXCEEDED
+        message:
+          type: string
+          description: Human-readable description of the error.
+        hint:
+          description: Remediation guidance. An array of strings for `403`, a string for `429`.
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+
+    KeyDetailsResponse:
+      type: object
+      properties:
+        status:
+          type: [string, "null"]
+          enum: [active, inactive, null]
+          description: Status of the API key. Null if the status is unknown.
+        created_at:
+          type: [string, "null"]
+          format: date-time
+          description: When the API key was created, ISO 8601 in UTC.
+        quota:
+          type: [integer, "null"]
+          format: int64
+          description: >
+            Monthly Limit of the key's current usage plan. Null if the plan has
+            no monthly limit.
+        qps:
+          type: [integer, "null"]
+          format: int64
+          description: >
+            Rate limit of the key's current usage plan in queries per second,
+            rounded to the nearest whole number. Null if the plan has no rate
+            limit.
+        usage:
+          type: array
+          description: >
+            Successful query counts per product in the date range. Empty when no
+            valid date range was sent (see `warnings`) or when the key made no
+            successful queries in the range.
+          items:
+            type: object
+            properties:
+              product_name:
+                type: string
+                description: >
+                  Name of the product, for example `Phone Validation API`.
+                  Versions of the same product share one name, so their
+                  queries are counted together. The Usage API itself appears
+                  as `Usage API 1.0`.
+              query_count:
+                type: integer
+                format: int64
+                description: >
+                  Number of successful queries the key made to this product in
+                  the range. Rejected requests (for example 403 or 429) are not
+                  counted.
+        warnings:
+          type: array
+          items:
+            type: string
+          description: >
+            Warnings about the request. When not empty, `usage` is empty but the
+            key details are still returned. Known values: `Invalid date range`
+            (`date_from` or `date_to` missing), `Invalid date format` (not
+            `YYYY-MM-DD`), `Invalid date range : date_from after date_to`,
+            `Invalid date range : date_from above 2 years`, `Invalid date range :
+            date_to is in the future`, and `The maximum range allowed is 366
+            days. Please retry with a shorter date range`.

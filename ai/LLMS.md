@@ -37,6 +37,7 @@ Trestle provides identity data APIs for verifying, enriching, and validating US 
 | Phone Feedback API | `POST https://api.trestleiq.com/1.0/phone_feedback` | Submit connected/disconnected call outcome feedback |
 | Address Validation API | `GET https://api.trestleiq.com/3.0/location_intel` | Validate and normalize a US address; returns coordinates and USPS-normalized fields |
 | Decision Signals API | `GET https://api.trestleiq.com/1.0/decision_signals` | Fraud prevention: cross-check name, phone, address, email, and IP (primary + optional secondary set) in one call; returns per-input checks and a 0–100 identity score |
+| Usage API | `GET https://platform.trestleiq.com/1.0/get_key_details` | Your own key's status, monthly limit, QPS limit, and query counts per product for a date range (free; note the different host) |
 
 ## Minimum request example (Phone Validation)
 
@@ -79,6 +80,7 @@ Each product has a standalone OpenAPI 3.1 YAML spec:
 - `openapi/phone-feedback.openapi.yaml`
 - `openapi/address-validation.openapi.yaml`
 - `openapi/decision-signals.openapi.yaml`
+- `openapi/usage.openapi.yaml`
 
 Archived specs: `openapi/archived/`
 

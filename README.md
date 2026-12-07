@@ -33,6 +33,7 @@ All Trestle APIs are RESTful and return responses in JSON format. API calls are 
 | Phone Feedback API | v1.0 | POST | `https://api.trestleiq.com/1.0/phone_feedback` | `x-api-key` | [openapi/phone-feedback.openapi.yaml](openapi/phone-feedback.openapi.yaml) | GA |
 | Address Validation API | v3.0 | GET | `https://api.trestleiq.com/3.0/location_intel` | `x-api-key` | [openapi/address-validation.openapi.yaml](openapi/address-validation.openapi.yaml) | GA |
 | Decision Signals API | v1.0 | GET | `https://api.trestleiq.com/1.0/decision_signals` | `x-api-key` | [openapi/decision-signals.openapi.yaml](openapi/decision-signals.openapi.yaml) | GA |
+| Usage API | v1.0 | GET | `https://platform.trestleiq.com/1.0/get_key_details` | `x-api-key` | [openapi/usage.openapi.yaml](openapi/usage.openapi.yaml) | GA |
 
 ---
 
@@ -55,6 +56,7 @@ All Trestle APIs are RESTful and return responses in JSON format. API calls are 
 | Validate and normalize a US street address | Address Validation API |
 | Submit live-call feedback about a phone number | Phone Feedback API |
 | Cross-check name, phone, address, email, and IP to prevent fraud | Decision Signals API |
+| Check your API key's status, limits, and usage per product | Usage API |
 
 ### 3. Send your first request
 

@@ -154,6 +154,23 @@
     "add_ons": []
   },
   {
+    "product": "Usage API",
+    "version": "1.0",
+    "method": "GET",
+    "path": "/1.0/get_key_details",
+    "base_url": "https://platform.trestleiq.com",
+    "full_url": "https://platform.trestleiq.com/1.0/get_key_details",
+    "auth_header": "x-api-key",
+    "spec_path": "openapi/usage.openapi.yaml",
+    "docs_path": "api-reference/usage-api.mdx",
+    "fixtures_path": "fixtures/usage/",
+    "status": "GA",
+    "description": "Return the calling API key's status, creation date, monthly limit, QPS limit, and query counts per product for a UTC date range (up to 366 days). Served from platform.trestleiq.com, not api.trestleiq.com. Free.",
+    "required_params": [],
+    "optional_params": ["date_from", "date_to"],
+    "add_ons": []
+  },
+  {
     "product": "Real Contact API",
     "version": "1.1",
     "method": "GET",
