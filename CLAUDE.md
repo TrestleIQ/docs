@@ -44,6 +44,7 @@ No automated tests are configured. Validate changes by running `mint dev` and re
 - Use sentence case for titles
 - File names use kebab-case matching navigation entries
 - 2-space indentation in JSON and MDX
+- Every live page ends with a hardcoded one-line `<Info>` LLM notice ("For AI Agents and LLM tools, refer to these machine-readable guides: …") as the last element, after a blank line (on API pages, after `<ErrorResponses />`). It links the page's served spec, fixture, example, and `llms.txt`; no snippet. If a page's files are renamed, update its notice.
 
 ## Navigation Updates
 
