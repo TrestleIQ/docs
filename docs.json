@@ -1,6 +1,6 @@
 {
   "$schema": "https://mintlify.com/schema.json",
-  "name": "Documentation",
+  "name": "Trestle Documentation",
   "theme": "mint",
   "favicon": "/favicon.svg",
   "logo": {
