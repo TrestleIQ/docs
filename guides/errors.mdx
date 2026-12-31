@@ -8,13 +8,18 @@ description: "HTTP error codes returned by Trestle APIs and how to handle them."
 | Status | Name | When it occurs |
 |---|---|---|
 | `400` | Bad Request | Malformed request, missing required parameters, or invalid parameter values |
-| `403` | Forbidden | Missing or malformed x-api-key header, missing product or version access inactive, revoked or disabled API key |
+| `403` | Forbidden | The API key is missing or wrong, isn't enabled for this product or version, or is disabled (wallet balance at \$0 or below, or disabled by Trestle). A wrong URL path or method also returns 403. |
 | `429` | Too Many Requests | QPS rate limit or monthly quota exceeded |
 | `500` | Internal Server Error | Unexpected server-side error |
 
 ## Error response format
 
-All `4XX` and `429` errors return a structured JSON body with three fields: a machine-readable `errorCode`, a human-readable `message`, and a `hint` suggesting how to resolve the issue.
+Most errors return JSON with `errorCode`, `message` and `hint`. Two things to handle in your code:
+
+- `hint` is a list of strings for `AUTHENTICATION_FAILED` and a single string for other codes.
+- A few gateway errors return only a `message` field.
+
+Branch on the HTTP status code first, and treat `errorCode` as extra detail.
 
 ```json
 {
@@ -30,9 +35,10 @@ All `4XX` and `429` errors return a structured JSON body with three fields: a ma
 
 | errorCode | Status | When it occurs |
 |---|---|---|
-| `AUTHENTICATION_FAILED` | `403` | API key is missing, malformed, invalid, revoked, disabled, expired, or not authorized for the requested product/version |
-| `QUOTA_EXCEEDED` | `429` | Billing-period quota exhausted |
-| `RATE_LIMIT_EXCEEDED` | `429` | QPS rate limit exceeded |
+| `AUTHENTICATION_FAILED` | `403` | The key is missing or wrong, isn't enabled for this product or version, or is disabled: your wallet balance is at \$0 or below, or Trestle disabled it. |
+| `MISSING_API_KEY` | `403` | The URL path or HTTP method doesn't exist. See [403 Forbidden](#403-forbidden). |
+| `QUOTA_EXCEEDED` | `429` | The quota for your plan is used up |
+| `RATE_LIMIT_EXCEEDED` | `429` | Too many requests per second |
 
 ## 400 Bad Request
 
@@ -49,19 +55,86 @@ The server cannot process the request due to a client-side error.
 
 The request is understood, but the server is refusing to fulfill it.
 
+<Tip>
+  **Before you debug a 403, test your key in the portal.** Sign in to the [Developer Portal](https://portal.trestleiq.com), open the product you're calling, and run a request with **Try Now**.
+
+  - **If Try Now returns results,** your API key is active and has access to that product. The problem is in your request: compare the URL, HTTP method and headers in your code with the API reference.
+  - **If Try Now fails too,** the problem is with your key or account. Check the causes below.
+</Tip>
+
+### 403 error codes
+
+| errorCode | Message | What it usually means |
+| --- | --- | --- |
+| `AUTHENTICATION_FAILED` | The request could not be authenticated. | The key is missing, wrong, disabled, revoked or expired, or it isn't enabled for this product or version. |
+| `MISSING_API_KEY` | No API key was provided in the request. | **The URL path or HTTP method doesn't exist, even if you sent a key.** Check the path and version for typos, and use GET (only Phone Feedback uses POST). |
+| `INVALID_API_KEY` or `FORBIDDEN` | Varies | Some older API versions return these codes instead of `AUTHENTICATION_FAILED`. They mean the same thing. |
+
+### Sending your API key correctly
+
+- Send the key in a header named `x-api-key`. The header name isn't case-sensitive: `x-api-key`, `X-API-Key` and `X-API-KEY` all work.
+- Use hyphens, not underscores. Some proxies and web servers drop headers that contain underscores, such as `x_api_key`.
+- Send the key exactly as shown in the portal. Don't add a prefix such as `Bearer`, quotes or spaces. The key itself is case-sensitive.
+- Don't use an `Authorization` header or put the key in the URL. Real Contact 2.0 rejects a key sent only as an `api_key` query parameter.
+
+```bash
+curl --request GET \
+  --url "https://api.trestleiq.com/3.0/phone_intel?phone=2069735100" \
+  --header "x-api-key: YOUR_API_KEY"
+```
+
+### Common causes
+
 | Subtype | errorCode | Cause | Fix |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Invalid API Key | `AUTHENTICATION_FAILED` | Key is incorrect or deactivated | Check for trailing spaces or character errors in the key |
 | API Key Missing | `AUTHENTICATION_FAILED` | `x-api-key` header not included | Add the header to your request |
-| API Key Disabled | `AUTHENTICATION_FAILED` | Key is inactive (portal issue) | Check wallet balance or contact Trestle support |
-| No Product Access | `AUTHENTICATION_FAILED` | Key not enabled for this product/version | Enable the product in the portal or contact support |
-| API Key Expired | `AUTHENTICATION_FAILED` | Key reached end-of-life (trial users) | Renew or upgrade in the portal |
+| API Key Disabled | `AUTHENTICATION_FAILED` | Key is turned off | See [Disabled keys](#disabled-keys) |
+| No Product Access | `AUTHENTICATION_FAILED` | Key not enabled for this product/version | Request access in the portal or contact support |
+| API Key Expired | `AUTHENTICATION_FAILED` | The trial ended | See [Trial limits](#trial-limits) |
+| Wrong URL or method | `MISSING_API_KEY` | The path, version or HTTP method doesn't exist | Check the URL against the API reference and use GET |
 
-A missing, incorrect, inactive, or expired `x-api-key`, or one not enabled for the requested product or version, returns `AUTHENTICATION_FAILED`.
+### Disabled keys
+
+A key is disabled for one of these reasons. The portal home page shows a banner when your selected key is disabled.
+
+- \*\*Your wallet balance reached \$0 or below (self-serve).\*\* When your balance runs to \$0 or lower, your API key is disabled until you add funds. The banner says _"Add funds to your wallet to reactivate."_
+- **An auto-refill charge failed.** Update your card in the portal, then add funds.
+- **Your account reached its monthly spending limit.** The banner says _"Contact us to reactivate."_ Contact support.
+- **Trestle disabled the key.** If the banner says _"Contact us to reactivate"_ and your wallet has funds, contact support.
+
+### Business verification
+
+Business verification only takes your EIN and your official business name. Self-serve accounts must complete it before they can add funds or use auto-refill. Until then, the Pricing page shows _"Complete business verification to add funds,"_ and a disabled key can't be reactivated. You get two verification attempts. If both fail, contact [support@trestleiq.com](mailto:support@trestleiq.com).
+
+Trial accounts can make their first payment before verifying, but auto-refill stays off until verification is complete.
+
+### Rotated keys
+
+When you rotate a key, the new key works right away. The old key stops working at the time you chose: immediately or after 24 hours. After that it returns 403. Update every place the key is stored: scripts, scheduled batches, and the Trestle HubSpot and Snowflake apps. You can rotate once every 24 hours, up to 5 times a month.
+
+### Trial limits
+
+A trial lasts 14 days and includes 25 calls per product.
+
+- After the 25 calls, that product returns **429 `QUOTA_EXCEEDED`**.
+- After 14 days, the key returns **403**.
+- To keep going, add funds. **Your key stays the same.** You don't need a new one.
 
 ## 429 Too Many Requests
 
-You have exceeded a rate or quota limit. See [Rate limits](./rate-limits) for retry guidance.
+You have exceeded a rate or quota limit.
+
+| errorCode | What happened | What to do |
+| --- | --- | --- |
+| `RATE_LIMIT_EXCEEDED` | You're sending too many requests per second. | Slow your integration down so it stays within your plan's requests-per-second limit. Spread requests out, or send fewer at once, then resend the requests that failed. |
+| `QUOTA_EXCEEDED` | The quota for your plan is used up. | Retrying won't help. **Trial:** upgrade to a paid plan. **Self-serve:** add funds. **Enterprise:** contact your account manager. |
+
+### Errors right after your first payment (Optional)
+
+For up to about 2 minutes after your first payment, your key can return 429, then 403, while the new plan takes effect. Nothing is wrong, and your key doesn't change. Wait 2 minutes before you start batches. If you're calling the API directly, wait a few seconds between tries. If errors continue after 5 minutes, contact support.
+
+See [Rate limits](./rate-limits) for your plan's limits and retry guidance.
 
 ## 500 Internal Server Error
 
@@ -95,5 +168,27 @@ Warnings indicate non-fatal issues with the input or response. They do not preve
 ```
 
 Common warning values vary by API — see the `warnings` field documentation on each API reference page.
+
+## Add-ons
+
+Request add-ons with the `add_ons` query parameter, using a comma-separated list. For example: `&add_ons=litigator_checks,email_checks_deliverability`.
+
+| API | Add-ons |
+| --- | --- |
+| Real Contact | `litigator_checks`, `email_checks_deliverability`, `email_checks_age`, `outbound_intelligence` (2.0, beta) |
+| Phone Validation | `litigator_checks` |
+| Caller ID | `litigator_checks`, `spam_checks` |
+
+Add-ons are charged per query.
+
+<Note>
+  **Add-on problems don't return an HTTP error, so check the response.**
+
+  - **Add-on timed out or failed:** you get a 200 with your other results, and `warnings` says which add-on didn't finish, for example `TimeoutError: Timeout getting response for litigator check. Partial response returned.`
+  - **Add-on not enabled for your key, or not available for that number:** `add_ons` is left out of the response. The litigator check is US-only, so international numbers never get it.
+  - **Misspelled add-on name:** `add_ons` comes back empty (`{}`).
+
+  If you expected add-on results and don't see them, check `warnings` first, then the spelling, then ask support to confirm the add-on is enabled for your key.
+</Note>
 
 <Info>For AI Agents and LLM tools, refer to these machine-readable guides: [Error definitions](https://docs.trestleiq.com/openapi/common/components.responses.yaml) · [Warnings](https://docs.trestleiq.com/ai/TAXONOMY.json) · [400 sample](https://docs.trestleiq.com/fixtures/phone-validation/response.error.400.json) · [llms.txt](https://docs.trestleiq.com/llms.txt)</Info>
